@@ -1,8 +1,10 @@
 package ru.practicum.shareit.user;
 
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class UserMapper {
-    private UserMapper() {
-    }
 
     public static UserDto toUserDto(User user) {
         return new UserDto(

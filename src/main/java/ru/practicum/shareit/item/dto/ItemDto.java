@@ -1,7 +1,6 @@
 package ru.practicum.shareit.item.dto;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -15,13 +14,12 @@ import lombok.Setter;
 public class ItemDto {
     private Long id;
 
-    @NotBlank
+    @Pattern(regexp = "(?s).*\\S.*")
     private String name;
 
-    @NotBlank
+    @Pattern(regexp = "(?s).*\\S.*")
     private String description;
 
-    @NotNull
     private Boolean available;
 
     private Long requestId;

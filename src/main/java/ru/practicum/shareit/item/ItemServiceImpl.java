@@ -21,6 +21,14 @@ public class ItemServiceImpl implements ItemService {
     public ItemDto create(Long userId, ItemDto itemDto) {
         User owner = getUser(userId);
 
+        if (itemDto.getName() == null
+                || itemDto.getDescription() == null
+                || itemDto.getAvailable() == null) {
+            throw new ValidationException(
+                    "Не заполнены обязательные поля"
+            );
+        }
+
         Item item = ItemMapper.toItem(itemDto, owner);
 
         return ItemMapper.toItemDto(itemRepository.save(item));
@@ -36,15 +44,6 @@ public class ItemServiceImpl implements ItemService {
             throw new NotFoundException(
                     "Вещь не принадлежит пользователю"
             );
-        }
-
-        if (itemDto.getName() != null && itemDto.getName().isBlank()) {
-            throw new ValidationException("Название не может быть пустым");
-        }
-
-        if (itemDto.getDescription() != null
-                && itemDto.getDescription().isBlank()) {
-            throw new ValidationException("Описание не может быть пустым");
         }
 
         if (itemDto.getName() != null) {

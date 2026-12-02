@@ -2,7 +2,9 @@
 package ru.practicum.shareit.user;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -14,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+@Validated
 @RestController
 @RequestMapping("/users")
 @RequiredArgsConstructor
@@ -28,14 +31,14 @@ public class UserController {
 
     @PatchMapping("/{userId}")
     public UserDto update(
-            @PathVariable("userId") Long userId,
-            @RequestBody UserDto userDto) {
+            @PathVariable("userId") @Positive Long userId,
+            @Valid @RequestBody UserDto userDto) {
         return userService.update(userId, userDto);
     }
 
     @GetMapping("/{userId}")
     public UserDto findById(
-            @PathVariable("userId") Long userId) {
+            @PathVariable("userId") @Positive Long userId) {
         return userService.findById(userId);
     }
 
@@ -45,7 +48,7 @@ public class UserController {
     }
 
     @DeleteMapping("/{userId}")
-    public void delete(@PathVariable("userId") Long userId) {
+    public void delete(@PathVariable("userId") @Positive Long userId) {
         userService.delete(userId);
     }
 }

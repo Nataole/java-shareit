@@ -1,7 +1,7 @@
 package ru.practicum.shareit.user;
 
 import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -14,10 +14,10 @@ import lombok.Setter;
 public class UserDto {
     private Long id;
 
-    @NotBlank
+    @Pattern(regexp = "(?s).*\\S.*")
     private String name;
 
-    @NotBlank
+    @Pattern(regexp = "(?s).*\\S.*")
     @Email
     private String email;
 }

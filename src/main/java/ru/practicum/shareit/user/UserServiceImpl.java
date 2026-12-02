@@ -87,7 +87,9 @@ public class UserServiceImpl implements UserService {
     }
 
     private void validateUser(UserDto userDto) {
-        if (!validator.validate(userDto).isEmpty()) {
+        if (userDto.getName() == null
+                || userDto.getEmail() == null
+                || !validator.validate(userDto).isEmpty()) {
             throw new ValidationException(
                     "Некорректные данные пользователя"
             );
