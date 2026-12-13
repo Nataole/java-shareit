@@ -1,25 +1,26 @@
 
 package ru.practicum.shareit.user;
 
+import org.springframework.transaction.annotation.Transactional;
 import jakarta.validation.Validator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import ru.practicum.shareit.exception.ConflictException;
 import ru.practicum.shareit.exception.NotFoundException;
 import ru.practicum.shareit.exception.ValidationException;
-import ru.practicum.shareit.item.ItemRepository;
 
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
-    private final ItemRepository itemRepository;
     private final Validator validator;
 
     @Override
+    @Transactional
     public UserDto create(UserDto userDto) {
         validateUser(userDto);
         validateUniqueEmail(userDto.getEmail(), null);
@@ -30,6 +31,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public UserDto update(Long userId, UserDto userDto) {
         User user = getUser(userId);
 
@@ -49,7 +51,7 @@ public class UserServiceImpl implements UserService {
         user.setName(name);
         user.setEmail(email);
 
-        return UserMapper.toUserDto(userRepository.update(user));
+        return UserMapper.toUserDto(userRepository.save(user));
     }
 
     @Override
@@ -65,11 +67,10 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public void delete(Long userId) {
-        getUser(userId);
-
-        itemRepository.deleteAllByOwnerId(userId);
-        userRepository.deleteById(userId);
+        User user = getUser(userId);
+        userRepository.delete(user);
     }
 
     private User getUser(Long userId) {
@@ -81,7 +82,13 @@ public class UserServiceImpl implements UserService {
     }
 
     private void validateUniqueEmail(String email, Long excludedId) {
-        if (userRepository.existsByEmail(email, excludedId)) {
+        boolean exists = excludedId == null
+                ? userRepository.existsByEmailIgnoreCase(email)
+                : userRepository.existsByEmailIgnoreCaseAndIdNot(
+                       email, excludedId
+                );
+
+        if (exists) {
             throw new ConflictException("Email уже используется");
         }
     }
