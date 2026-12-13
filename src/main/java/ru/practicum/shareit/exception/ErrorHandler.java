@@ -67,4 +67,11 @@ public class ErrorHandler {
         log.debug("Constraint violation: {}", e.getMessage());
         return Map.of("error", e.getMessage());
     }
+
+    @ExceptionHandler(ForbiddenException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public Map<String, String> handleForbidden(
+            ForbiddenException e) {
+        return Map.of("error", e.getMessage());
+    }
 }
